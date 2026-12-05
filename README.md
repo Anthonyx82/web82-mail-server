@@ -16,3 +16,29 @@ Stack de **Portainer** desde este repositorio (`compose.yaml`). Copia de trabajo
 docker compose up -d
 docker exec -it mailserver setup email add usuario@web82.es   # alta de cuentas
 ```
+
+## Puesta en marcha desde cero
+
+```bash
+git clone https://github.com/Anthonyx82/web82-mail-server.git
+cd web82-mail-server
+cp .env.example .env      # y edita los valores (dominio, rutas, y en mailserver.env tu dominio)
+docker network create web 2>/dev/null || true   # red de Traefik (si no existe)
+docker compose up -d
+```
+
+Requisitos: Docker con *compose v2* y un **Traefik** en la red `web` con el *certresolver* `myresolver`
+(por ejemplo [BlackOpsDocker](https://github.com/Anthonyx82/BlackOpsDocker)). Si no defines una variable se usa el
+valor por defecto del compose (el de mi servidor).
+
+## Variables (`.env`)
+
+| Variable | Para qué | Por defecto |
+|---|---|---|
+| `MAIL_HOSTNAME` | nombre del servidor de correo (DNS A + MX) | `mail.web82.es` |
+| `DMS_DATA` | datos: buzones, estado, logs y cuentas (ABSOLUTA) | `/mnt/raid0/mail-server/docker-data/dms` |
+| `ACME_JSON` | acme.json de Traefik con el certificado de MAIL_HOSTNAME | `/mnt/raid0/BlackOpsDocker/traefik/acme.json` |
+
+## En Portainer
+Stack desde este repositorio (*Repository*). Pon las variables de arriba como variables del stack con **rutas
+absolutas** (Portainer CE no admite rutas relativas en stacks de Git).
